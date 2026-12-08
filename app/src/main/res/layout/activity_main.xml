@@ -78,7 +78,7 @@
                     android:id="@+id/settingsButton"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
-                    android:contentDescription="和风天气设置"
+                    android:contentDescription="选择天气接口"
                     android:text="⚙"
                     android:textColor="@color/cloud_50"
                     android:textSize="18sp"
@@ -97,10 +97,25 @@
                 android:textColor="@color/cloud_400"
                 android:textSize="14sp" />
 
+            <TextView
+                android:id="@+id/providerStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingTop="4dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="4dp"
+                android:text="数据源：Open-Meteo · 无需密钥"
+                android:textColor="@color/sun_400"
+                android:textSize="12sp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 

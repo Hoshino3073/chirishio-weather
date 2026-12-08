@@ -1,9 +1,11 @@
 # 尘汐天气
 
-一个使用和风天气开发服务构建的原生 Android 天气 App。
+一个支持 Open-Meteo 与和风天气数据源的原生 Android 天气 App。
 
 ## 功能
 
+- 支持 Open-Meteo 与和风天气两种天气数据源切换
+- Open-Meteo 无需密钥并作为默认数据源
 - 按城市、区县搜索并添加地区
 - 保存多个地区并在顶部快速切换
 - 长按地区标签或点击关闭图标删除地区
@@ -23,11 +25,17 @@
    ```
 
 3. 在 Android 设备或模拟器中运行 `app`。
-4. 首次启动时填写和风天气控制台提供的：
+4. 首次启动默认使用 Open-Meteo，不需要填写密钥。
+5. 点击主界面的“数据源”或设置按钮可切换接口：
+   - **Open-Meteo**：无需密钥
+   - **和风天气**：需要 API Host 和 API Key
+6. 如果选择和风天气，请填写和风天气控制台提供的：
    - API Host，例如 `abcxyz.qweatherapi.com`
    - API Key
 
 配置保存在本机应用的私有 SharedPreferences 中。正式发布时，建议把密钥迁移到自己的后端或采用短时 JWT，避免长期凭据直接保存在客户端。
+
+默认地区为湖南省长沙市岳麓区。Open-Meteo 的中文区县搜索能力有限，添加地区时可以尝试城市英文或拼音，例如 `Changsha`。
 
 ## 代码结构
 
@@ -37,13 +45,16 @@ app/src/main/java/com/weiweian/weather/
 ├── data/
 │   ├── Models.kt                   # 配置、地区与天气数据模型
 │   ├── Preferences.kt              # API 配置和多地区持久化
-│   └── QWeatherApi.kt              # GeoAPI 与天气 API 请求、JSON 解析
+│   ├── OpenMeteoApi.kt             # Open-Meteo 天气与地理搜索
+│   ├── QWeatherApi.kt              # 和风天气天气与地理搜索
+│   └── WeatherRepository.kt        # 多数据源路由
 └── ui/
     └── WeatherPresentation.kt      # 天气图标、风向、日期时间和文案
 ```
 
 使用的主要接口：
 
+- Open-Meteo Forecast API 与 Geocoding API
 - `GET /geo/v2/city/lookup`：城市/区县搜索
 - `GET /weather/v1/current/{latitude}/{longitude}`：当前天气
 - `GET /weather/v1/daily/{latitude}/{longitude}?days=7`：7 天预报

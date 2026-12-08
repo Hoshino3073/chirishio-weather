@@ -1,5 +1,27 @@
 package com.weiweian.weather.data
 
+enum class WeatherProvider(
+    val storageValue: String,
+    val displayName: String,
+    val requiresKey: Boolean,
+) {
+    OPEN_METEO(
+        storageValue = "open_meteo",
+        displayName = "Open-Meteo",
+        requiresKey = false,
+    ),
+    QWEATHER(
+        storageValue = "qweather",
+        displayName = "和风天气",
+        requiresKey = true,
+    );
+
+    companion object {
+        fun fromStorage(value: String?): WeatherProvider =
+            entries.firstOrNull { it.storageValue == value } ?: OPEN_METEO
+    }
+}
+
 data class ApiConfig(
     val host: String,
     val key: String,

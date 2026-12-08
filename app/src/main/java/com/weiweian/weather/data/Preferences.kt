@@ -19,9 +19,20 @@ class ConfigStore(context: Context) {
             .apply()
     }
 
+    fun provider(): WeatherProvider = WeatherProvider.fromStorage(
+        prefs.getString(KEY_PROVIDER, WeatherProvider.OPEN_METEO.storageValue)
+    )
+
+    fun saveProvider(provider: WeatherProvider) {
+        prefs.edit()
+            .putString(KEY_PROVIDER, provider.storageValue)
+            .apply()
+    }
+
     private companion object {
         const val KEY_HOST = "api_host"
         const val KEY_KEY = "api_key"
+        const val KEY_PROVIDER = "weather_provider"
     }
 }
 
@@ -31,7 +42,13 @@ class LocationStore(context: Context) {
     init {
         if (!prefs.contains(KEY_LOCATIONS)) {
             save(defaultLocations(), DEFAULT_LOCATION_ID)
+        } else if (prefs.getInt(KEY_DATA_VERSION, 1) < 2) {
+            val existing = all()
+            if (existing.size == 1 && existing.first().id == LEGACY_DEFAULT_LOCATION_ID) {
+                save(defaultLocations(), DEFAULT_LOCATION_ID)
+            }
         }
+        prefs.edit().putInt(KEY_DATA_VERSION, 2).apply()
     }
 
     fun all(): List<SavedLocation> {
@@ -123,18 +140,20 @@ class LocationStore(context: Context) {
     private fun defaultLocations(): List<SavedLocation> = listOf(
         SavedLocation(
             id = DEFAULT_LOCATION_ID,
-            name = "朝阳",
-            province = "北京市",
-            city = "北京",
+            name = "岳麓区",
+            province = "湖南省",
+            city = "长沙市",
             country = "中国",
-            latitude = 39.92149,
-            longitude = 116.48641,
+            latitude = 28.23500,
+            longitude = 112.93100,
         )
     )
 
     private companion object {
         const val KEY_LOCATIONS = "locations"
         const val KEY_SELECTED = "selected"
-        const val DEFAULT_LOCATION_ID = "101010300"
+        const val KEY_DATA_VERSION = "data_version"
+        const val DEFAULT_LOCATION_ID = "chirishio-yuelu"
+        const val LEGACY_DEFAULT_LOCATION_ID = "101010300"
     }
 }

@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.RadioButton
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -32,15 +33,16 @@ import com.weiweian.weather.data.ConfigStore
 import com.weiweian.weather.data.DailyForecast
 import com.weiweian.weather.data.HourlyForecast
 import com.weiweian.weather.data.LocationStore
-import com.weiweian.weather.data.QWeatherApi
 import com.weiweian.weather.data.SavedLocation
 import com.weiweian.weather.data.WeatherApiException
 import com.weiweian.weather.data.WeatherBundle
+import com.weiweian.weather.data.WeatherProvider
+import com.weiweian.weather.data.WeatherRepository
 import com.weiweian.weather.ui.WeatherPresentation
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var api: QWeatherApi
+    private lateinit var repository: WeatherRepository
     private lateinit var configStore: ConfigStore
     private lateinit var locationStore: LocationStore
 
@@ -63,19 +65,20 @@ class MainActivity : AppCompatActivity() {
     private lateinit var hourlyContainer: LinearLayout
     private lateinit var dailyContainer: LinearLayout
     private lateinit var subtitleText: TextView
+    private lateinit var providerStatus: TextView
     private lateinit var manageHint: TextView
 
     private val executor = Executors.newSingleThreadExecutor()
     private var weatherRequestGeneration = 0
     private var searchRequestGeneration = 0
-    private var errorActionMode = ErrorAction.SETTINGS
+    private var errorActionMode = ErrorAction.PROVIDER
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        api = QWeatherApi()
+        repository = WeatherRepository()
         configStore = ConfigStore(this)
         locationStore = LocationStore(this)
         bindViews()
@@ -84,12 +87,17 @@ class MainActivity : AppCompatActivity() {
 
         subtitleText.text = WeatherPresentation.nowDescription()
         renderLocationChips()
+        updateProviderStatus()
 
-        if (configStore.load().isConfigured) {
-            loadWeather()
-        } else {
-            showConfigurationRequired()
-            root.postDelayed({ showSettingsDialog(firstRun = true) }, 350)
+        when (configStore.provider()) {
+            WeatherProvider.OPEN_METEO -> loadWeather()
+            WeatherProvider.QWEATHER -> {
+                if (configStore.load().isConfigured) {
+                    loadWeather()
+                } else {
+                    showConfigurationRequired()
+                }
+            }
         }
     }
 
@@ -113,6 +121,7 @@ class MainActivity : AppCompatActivity() {
         hourlyContainer = findViewById(R.id.hourlyContainer)
         dailyContainer = findViewById(R.id.dailyContainer)
         subtitleText = findViewById(R.id.subtitleText)
+        providerStatus = findViewById(R.id.providerStatus)
         manageHint = findViewById(R.id.manageHint)
     }
 
@@ -130,14 +139,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun bindActions() {
         findViewById<MaterialButton>(R.id.settingsButton).setOnClickListener {
-            showSettingsDialog(firstRun = false)
+            showProviderDialog()
+        }
+        providerStatus.setOnClickListener {
+            showProviderDialog()
         }
         findViewById<MaterialButton>(R.id.refreshButton).setOnClickListener {
             loadWeather()
         }
         errorAction.setOnClickListener {
             when (errorActionMode) {
-                ErrorAction.SETTINGS -> showSettingsDialog(firstRun = false)
+                ErrorAction.PROVIDER -> showProviderDialog()
+                ErrorAction.QWEATHER_SETTINGS -> showSettingsDialog(firstRun = false)
                 ErrorAction.RETRY -> loadWeather()
             }
         }
@@ -237,8 +250,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadWeather() {
+        val provider = configStore.provider()
         val config = configStore.load()
-        if (!config.isConfigured) {
+        if (provider.requiresKey && !config.isConfigured) {
             showConfigurationRequired()
             return
         }
@@ -246,7 +260,9 @@ class MainActivity : AppCompatActivity() {
         val generation = ++weatherRequestGeneration
         setLoading(true)
         executor.execute {
-            val result = runCatching { api.fetchWeather(config, location) }
+            val result = runCatching {
+                repository.fetchWeather(provider, config, location)
+            }
             runOnUiThread {
                 if (generation != weatherRequestGeneration) return@runOnUiThread
                 setLoading(false)
@@ -345,7 +361,7 @@ class MainActivity : AppCompatActivity() {
             setErrorCard(
                 title = "需要检查天气连接",
                 message = error.message ?: "请检查和风天气设置。",
-                action = ErrorAction.SETTINGS,
+                action = ErrorAction.QWEATHER_SETTINGS,
                 actionText = "去设置",
             )
             return
@@ -362,9 +378,9 @@ class MainActivity : AppCompatActivity() {
     private fun showConfigurationRequired() {
         setLoading(false)
         setErrorCard(
-            title = "先连接和风天气",
+            title = "需要配置和风天气",
             message = "填写你的 API Host 和 API Key 后，就能获取当前天气、7 天预报和逐小时天气。",
-            action = ErrorAction.SETTINGS,
+            action = ErrorAction.QWEATHER_SETTINGS,
             actionText = "去设置",
         )
     }
@@ -380,6 +396,97 @@ class MainActivity : AppCompatActivity() {
         errorMessage.text = message
         errorAction.text = actionText
         errorCard.isVisible = true
+    }
+
+    private fun updateProviderStatus() {
+        val provider = configStore.provider()
+        val keyRequirement = if (provider.requiresKey) {
+            "需要 API Host 和 API Key"
+        } else {
+            "无需密钥"
+        }
+        providerStatus.text = "数据源：${provider.displayName} · $keyRequirement"
+    }
+
+    private fun showProviderDialog() {
+        val content = layoutInflater.inflate(R.layout.dialog_provider, null)
+        val openMeteoCard = content.findViewById<MaterialCardView>(R.id.openMeteoCard)
+        val qWeatherCard = content.findViewById<MaterialCardView>(R.id.qWeatherCard)
+        val openMeteoRadio = content.findViewById<RadioButton>(R.id.openMeteoRadio)
+        val qWeatherRadio = content.findViewById<RadioButton>(R.id.qWeatherRadio)
+        var selection = configStore.provider()
+
+        fun renderSelection() {
+            openMeteoRadio.isChecked = selection == WeatherProvider.OPEN_METEO
+            qWeatherRadio.isChecked = selection == WeatherProvider.QWEATHER
+            openMeteoCard.strokeWidth = dp(
+                if (selection == WeatherProvider.OPEN_METEO) 2 else 1
+            )
+            qWeatherCard.strokeWidth = dp(
+                if (selection == WeatherProvider.QWEATHER) 2 else 1
+            )
+            openMeteoCard.strokeColor =
+                if (selection == WeatherProvider.OPEN_METEO) {
+                    ContextCompat.getColor(this, R.color.sun_400)
+                } else {
+                    Color.parseColor("#44C8D7E9")
+                }
+            qWeatherCard.strokeColor =
+                if (selection == WeatherProvider.QWEATHER) {
+                    ContextCompat.getColor(this, R.color.sun_400)
+                } else {
+                    Color.parseColor("#44C8D7E9")
+                }
+        }
+
+        openMeteoCard.setOnClickListener {
+            selection = WeatherProvider.OPEN_METEO
+            renderSelection()
+        }
+        qWeatherCard.setOnClickListener {
+            selection = WeatherProvider.QWEATHER
+            renderSelection()
+        }
+        renderSelection()
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("选择天气接口")
+            .setView(content)
+            .setNegativeButton("取消", null)
+            .setNeutralButton("和风配置", null)
+            .setPositiveButton("使用此接口", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
+                    configStore.saveProvider(selection)
+                    weatherRequestGeneration++
+                    updateProviderStatus()
+                    dialog.dismiss()
+                    when (selection) {
+                        WeatherProvider.OPEN_METEO -> loadWeather()
+                        WeatherProvider.QWEATHER -> {
+                            if (configStore.load().isConfigured) {
+                                loadWeather()
+                            } else {
+                                showSettingsDialog(firstRun = true)
+                            }
+                        }
+                    }
+                }
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL)
+                .setOnClickListener {
+                    configStore.saveProvider(WeatherProvider.QWEATHER)
+                    weatherRequestGeneration++
+                    updateProviderStatus()
+                    dialog.dismiss()
+                    showSettingsDialog(firstRun = false)
+                }
+        }
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(
+            ColorDrawable(ContextCompat.getColor(this, R.color.night_900))
+        )
     }
 
     private fun showSettingsDialog(firstRun: Boolean) {
@@ -411,14 +518,21 @@ class MainActivity : AppCompatActivity() {
                     keyLayout.error = if (key.isBlank()) "请填写 API Key" else null
                     if (hostLayout.error == null && keyLayout.error == null) {
                         configStore.save(ApiConfig(host, key))
+                        configStore.saveProvider(WeatherProvider.QWEATHER)
                         dialog.dismiss()
                         renderLocationChips()
+                        updateProviderStatus()
                         loadWeather()
                     }
                 }
         }
         dialog.setOnDismissListener {
-            if (!configStore.load().isConfigured) showConfigurationRequired()
+            if (
+                configStore.provider() == WeatherProvider.QWEATHER &&
+                !configStore.load().isConfigured
+            ) {
+                showConfigurationRequired()
+            }
         }
         dialog.show()
         dialog.window?.setBackgroundDrawable(
@@ -427,17 +541,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showLocationSearch() {
-        if (!configStore.load().isConfigured) {
+        val provider = configStore.provider()
+        val config = configStore.load()
+        if (provider.requiresKey && !config.isConfigured) {
             showSettingsDialog(firstRun = true)
             return
         }
         val content = layoutInflater.inflate(R.layout.dialog_location_search, null)
+        val intro = content.findViewById<TextView>(R.id.searchIntro)
         val input = content.findViewById<TextInputEditText>(R.id.searchInput)
         val searchButton = content.findViewById<MaterialButton>(R.id.searchButton)
         val progress = content.findViewById<ProgressBar>(R.id.searchProgress)
         val hint = content.findViewById<TextView>(R.id.searchHint)
         val resultsScroll = content.findViewById<ScrollView>(R.id.searchResultsScroll)
         val results = content.findViewById<LinearLayout>(R.id.searchResults)
+        intro.text = when (provider) {
+            WeatherProvider.OPEN_METEO ->
+                "使用 Open-Meteo 搜索地区。中文区县支持有限，也可以尝试 Changsha 这样的英文或拼音。"
+            WeatherProvider.QWEATHER ->
+                "输入城市或区县名称，搜索结果由和风天气 GeoAPI 返回。"
+        }
 
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("添加地区")
@@ -464,7 +587,7 @@ class MainActivity : AppCompatActivity() {
             searchButton.isEnabled = false
             executor.execute {
                 val result = runCatching {
-                    api.searchLocations(configStore.load(), query)
+                    repository.searchLocations(provider, config, query)
                 }
                 runOnUiThread {
                     if (generation != searchRequestGeneration || !dialog.isShowing) {
@@ -474,7 +597,12 @@ class MainActivity : AppCompatActivity() {
                     searchButton.isEnabled = true
                     result.onSuccess { locations ->
                         if (locations.isEmpty()) {
-                            hint.text = "没有找到地区，试试只输入城市或区县名"
+                            hint.text = when (provider) {
+                                WeatherProvider.OPEN_METEO ->
+                                    "没有找到地区。可以尝试城市英文或拼音，例如 Changsha。"
+                                WeatherProvider.QWEATHER ->
+                                    "没有找到地区，试试只输入城市或区县名。"
+                            }
                             return@onSuccess
                         }
                         hint.isVisible = false
@@ -594,7 +722,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private enum class ErrorAction {
-        SETTINGS,
+        PROVIDER,
+        QWEATHER_SETTINGS,
         RETRY,
     }
 }
