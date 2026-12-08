@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="78dp"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:id="@+id/hourTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="现在"
+        android:textColor="@color/cloud_200"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/hourIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        android:text="☁️"
+        android:textSize="28sp" />
+
+    <TextView
+        android:id="@+id/hourTemp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:fontFamily="sans-serif-medium"
+        android:text="0°"
+        android:textColor="@color/cloud_50"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/hourCondition"
+        android:layout_width="68dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="多云"
+        android:textColor="@color/cloud_400"
+        android:textSize="10sp" />
+
+    <TextView
+        android:id="@+id/hourRain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:minHeight="14dp"
+        android:text=""
+        android:textColor="@color/sky_300"
+        android:textSize="10sp" />
+</LinearLayout>

@@ -1,0 +1,12 @@
+<resources>
+    <color name="night_950">#06101D</color>
+    <color name="night_900">#0A1728</color>
+    <color name="night_800">#10243B</color>
+    <color name="night_700">#183451</color>
+    <color name="cloud_50">#F4F8FF</color>
+    <color name="cloud_200">#C8D7E9</color>
+    <color name="cloud_400">#8FA9C5</color>
+    <color name="sun_400">#FFCF70</color>
+    <color name="sky_300">#78D7FF</color>
+    <color name="danger_300">#FF9B9B</color>
+</resources>
