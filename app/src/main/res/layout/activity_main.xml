@@ -18,7 +18,7 @@
         android:id="@+id/mainScroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
+        android:clipToPadding="true"
         android:fillViewport="true">
 
         <LinearLayout
@@ -47,15 +47,15 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.08"
-                        android:text="YUNJI WEATHER"
-                        android:textAppearance="@style/TextAppearance.YunJi.Overline" />
+                        android:text="CHIRISHIO WEATHER"
+                        android:textAppearance="@style/TextAppearance.Chirishio.Overline" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:fontFamily="sans-serif-medium"
-                        android:text="云迹天气"
+                        android:text="尘汐天气"
                         android:textColor="@color/cloud_50"
                         android:textSize="27sp" />
                 </LinearLayout>
@@ -109,7 +109,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="我的区域"
-                    android:textAppearance="@style/TextAppearance.YunJi.Section" />
+                    android:textAppearance="@style/TextAppearance.Chirishio.Section" />
 
                 <TextView
                     android:id="@+id/manageHint"
@@ -345,7 +345,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="逐小时"
-                            android:textAppearance="@style/TextAppearance.YunJi.Section" />
+                            android:textAppearance="@style/TextAppearance.Chirishio.Section" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -404,7 +404,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="未来 7 天"
-                            android:textAppearance="@style/TextAppearance.YunJi.Section" />
+                            android:textAppearance="@style/TextAppearance.Chirishio.Section" />
 
                         <TextView
                             android:id="@+id/dailyRangeHint"

@@ -322,12 +322,11 @@ class MainActivity : AppCompatActivity() {
                 if (day.dayCondition == day.nightCondition) {
                     day.dayCondition
                 } else {
-                    "${day.dayCondition} 转 ${day.nightCondition}"
+                    "${day.dayCondition}转${day.nightCondition}"
                 }
             val probability = day.precipitationProbability.toPercent()
-            val sunrise = WeatherPresentation.timeOnly(day.sunrise)
             row.findViewById<TextView>(R.id.dayRain).text =
-                if (sunrise == "--:--") "降水 $probability%" else "降水 $probability%  ·  日出 $sunrise"
+                "降水 $probability%"
             row.findViewById<TextView>(R.id.dayMin).text =
                 "${Math.round(day.minTemperature)}°"
             row.findViewById<TextView>(R.id.dayMax).text =

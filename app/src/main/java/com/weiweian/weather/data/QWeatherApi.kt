@@ -87,7 +87,7 @@ class QWeatherApi {
             instanceFollowRedirects = true
             setRequestProperty("Accept", "application/json")
             setRequestProperty("Accept-Encoding", "gzip")
-            setRequestProperty("User-Agent", "YunJiWeather/1.0 Android")
+            setRequestProperty("User-Agent", "ChirishioWeather/1.0 Android")
             if (config.usesJwt) {
                 setRequestProperty("Authorization", "Bearer ${config.key.trim()}")
             } else {

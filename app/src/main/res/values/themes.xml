@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.YunJiWeather" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.ChirishioWeather" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/sun_400</item>
         <item name="colorOnPrimary">@color/night_950</item>
         <item name="colorSecondary">@color/sky_300</item>
@@ -15,13 +15,13 @@
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
-    <style name="TextAppearance.YunJi.Overline" parent="TextAppearance.Material3.LabelLarge">
+    <style name="TextAppearance.Chirishio.Overline" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textColor">@color/cloud_400</item>
         <item name="android:letterSpacing">0.12</item>
         <item name="android:textAllCaps">true</item>
     </style>
 
-    <style name="TextAppearance.YunJi.Section" parent="TextAppearance.Material3.TitleMedium">
+    <style name="TextAppearance.Chirishio.Section" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textColor">@color/cloud_50</item>
         <item name="android:textStyle">bold</item>
     </style>
