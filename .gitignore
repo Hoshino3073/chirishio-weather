@@ -9,3 +9,7 @@
 .cxx
 app/build
 .tooling
+*.jks
+*.keystore
+keystore.properties
+AndroidKeys/

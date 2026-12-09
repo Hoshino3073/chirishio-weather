@@ -37,6 +37,16 @@
 
 默认地区为湖南省长沙市岳麓区。Open-Meteo 的中文区县搜索能力有限，添加地区时可以尝试城市英文或拼音，例如 `Changsha`。
 
+## 正式签名
+
+Release 构建会从项目外的 `../AndroidKeys/keystore.properties` 读取签名信息：
+
+```powershell
+.\gradlew.bat assembleRelease bundleRelease
+```
+
+也可以通过 `CHIRISHIO_KEYSTORE_PROPERTIES` 环境变量指定签名属性文件。密钥库、密码和属性文件均不得提交到 Git 仓库。
+
 ## 代码结构
 
 ```text
