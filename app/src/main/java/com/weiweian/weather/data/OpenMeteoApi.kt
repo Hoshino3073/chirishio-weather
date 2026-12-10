@@ -7,6 +7,10 @@ import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 
+/**
+ * Open-Meteo 适配器：使用免密钥 Forecast/Geocoding API，
+ * 将 WMO 代码和供应商 JSON 转换为应用统一天气模型。
+ */
 class OpenMeteoApi {
     fun searchLocations(query: String): List<SavedLocation> {
         val encoded = URLEncoder.encode(query.trim(), Charsets.UTF_8.name())

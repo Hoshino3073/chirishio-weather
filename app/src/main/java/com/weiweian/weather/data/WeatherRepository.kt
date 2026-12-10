@@ -1,5 +1,9 @@
 package com.weiweian.weather.data
 
+/**
+ * 天气数据源路由层。新增 Provider 时扩展 WeatherProvider 并在此接入，
+ * 对外统一返回 WeatherBundle 和 SavedLocation。
+ */
 class WeatherRepository {
     private val openMeteoApi = OpenMeteoApi()
     private val qWeatherApi = QWeatherApi()

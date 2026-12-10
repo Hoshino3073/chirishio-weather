@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** 保存当前天气接口选择以及和风天气 API Host/Key。 */
 class ConfigStore(context: Context) {
     private val prefs = context.getSharedPreferences("qweather_config", Context.MODE_PRIVATE)
 
@@ -36,6 +37,7 @@ class ConfigStore(context: Context) {
     }
 }
 
+/** 保存用户地点列表、当前地点，并处理旧版默认地点的数据迁移。 */
 class LocationStore(context: Context) {
     private val prefs = context.getSharedPreferences("saved_locations", Context.MODE_PRIVATE)
 

@@ -41,6 +41,10 @@ import com.weiweian.weather.data.WeatherRepository
 import com.weiweian.weather.ui.WeatherPresentation
 import java.util.concurrent.Executors
 
+/**
+ * 单 Activity 天气主页：负责接口/地区选择、异步刷新和 WeatherBundle 渲染。
+ * 网络与 Provider 路由应留在 data 层，本类只处理 UI 状态和用户交互。
+ */
 class MainActivity : AppCompatActivity() {
     private lateinit var repository: WeatherRepository
     private lateinit var configStore: ConfigStore

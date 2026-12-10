@@ -9,6 +9,10 @@ import java.net.URLEncoder
 import java.util.Locale
 import java.util.zip.GZIPInputStream
 
+/**
+ * 和风天气适配器：使用开发者专属 API Host/密钥，
+ * 对外提供与 Open-Meteo 相同的 WeatherBundle 和地点搜索模型。
+ */
 class QWeatherApi {
     fun searchLocations(config: ApiConfig, query: String): List<SavedLocation> {
         checkConfiguration(config)

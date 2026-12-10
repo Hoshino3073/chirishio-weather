@@ -72,6 +72,13 @@ app/src/main/java/com/weiweian/weather/
 
 接口文档：<https://dev.qweather.com/docs/api/>
 
+## 项目文档
+
+- [HANDOFF.md](HANDOFF.md)：跨对话交接与当前状态
+- [ARCHITECTURE.md](ARCHITECTURE.md)：模块和运行数据流
+- [DECISIONS.md](DECISIONS.md)：关键技术决策
+- [CHANGELOG.md](CHANGELOG.md)：版本变更记录
+
 ## 构建信息
 
 - `minSdk 23`
